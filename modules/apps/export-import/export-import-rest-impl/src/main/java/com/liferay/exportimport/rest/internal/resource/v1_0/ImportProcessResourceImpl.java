@@ -53,6 +53,8 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
+import jakarta.ws.rs.BadRequestException;
+
 import java.io.Serializable;
 
 import java.util.Collections;
@@ -86,13 +88,15 @@ public class ImportProcessResourceImpl extends BaseImportProcessResourceImpl {
 		BackgroundTaskUtil.checkTaskExecutorClassName(
 			backgroundTask, _CLASS_NAMES_TASK_EXECUTOR);
 
+		if (backgroundTask.isInProgress()) {
+			throw new BadRequestException(
+				"Processes in progress cannot be deleted");
+		}
+
 		long tempFileEntryId = MapUtil.getLong(
 			backgroundTask.getTaskContextMap(), "tempFileEntryId");
 
-		if ((tempFileEntryId > 0) && !backgroundTask.isCompleted() &&
-			(backgroundTask.getStatus() !=
-				BackgroundTaskConstants.STATUS_IN_PROGRESS)) {
-
+		if ((tempFileEntryId > 0) && !backgroundTask.isCompleted()) {
 			PortletFileRepositoryUtil.deletePortletFileEntry(tempFileEntryId);
 		}
 
