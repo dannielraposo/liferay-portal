@@ -216,7 +216,7 @@ public class ImportPreviewResourceImpl extends BaseImportPreviewResourceImpl {
 
 			FileEntry fileEntry = ImportTempFileEntryUtil.addTempFileEntry(
 				file, binaryFile.getFileName(), groupId,
-				binaryFile.getContentType());
+				binaryFile.getContentType(), contextUser.getUserId());
 
 			List<ExportImportGroup> exportImportGroups = _getExportImportGroups(
 				portletDataContext);
