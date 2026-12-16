@@ -72,7 +72,6 @@ import com.liferay.portal.kernel.zip.ZipReader;
 import com.liferay.portal.kernel.zip.ZipWriter;
 import com.liferay.portal.model.impl.PortletImpl;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -124,11 +123,7 @@ public class ExportImportHelperUtilTest {
 		_stagingGroup = GroupTestUtil.addGroup();
 	}
 
-	@FeatureFlags(
-		featureFlags = {
-			@FeatureFlag(value = "LPD-57655"), @FeatureFlag("LPD-85946")
-		}
-	)
+	@FeatureFlag("LPD-85946")
 	@Test
 	public void testGetChildGroupsCount() throws Exception {
 		UserTestUtil.setUser(TestPropsValues.getUser());
@@ -577,9 +572,7 @@ public class ExportImportHelperUtilTest {
 				_liveGroup.getGroupId()));
 	}
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-57655"), @FeatureFlag("LPD-85946")}
-	)
+	@FeatureFlag("LPD-85946")
 	@Test
 	public void testGetExportablePortletsWithDepotGroup() throws Exception {
 		DepotEntry assetLibraryDepotEntry = _addDepotEntry(
@@ -1227,9 +1220,7 @@ public class ExportImportHelperUtilTest {
 				depotGroup));
 	}
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-57655"), @FeatureFlag("LPD-85946")}
-	)
+	@FeatureFlag("LPD-85946")
 	@Test
 	public void testIsGroupSupported() throws Exception {
 		Assert.assertTrue(ExportImportHelperUtil.isGroupSupported(_liveGroup));
@@ -1257,9 +1248,7 @@ public class ExportImportHelperUtilTest {
 			ExportImportHelperUtil.isGroupSupported(depotEntry.getGroup()));
 	}
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-57655"), @FeatureFlag("LPD-85946")}
-	)
+	@FeatureFlag("LPD-85946")
 	@Test
 	public void testIsGroupSupportedWhenFeatureFlagIsDisabled()
 		throws Exception {
@@ -1269,14 +1258,6 @@ public class ExportImportHelperUtilTest {
 		Group depotGroup = depotEntry.getGroup();
 
 		_depotGroups.add(depotGroup);
-
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, "LPD-57655")) {
-
-			Assert.assertFalse(
-				ExportImportHelperUtil.isGroupSupported(depotGroup));
-		}
 
 		try (SafeCloseable safeCloseable =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(

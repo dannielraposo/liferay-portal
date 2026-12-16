@@ -43,7 +43,6 @@ import com.liferay.exportimport.test.util.ExportImportTestUtil;
 import com.liferay.layout.admin.constants.LayoutAdminPortletKeys;
 import com.liferay.layout.test.util.LayoutTestUtil;
 import com.liferay.petra.function.transform.TransformUtil;
-import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
@@ -65,7 +64,6 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.TestInfo;
-import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
@@ -1323,46 +1321,38 @@ public class PublishProcessResourceTest
 			ExportImportReportEntryConstants.TYPE_ERROR,
 			RandomTestUtil.randomString(), null, RandomTestUtil.randomString());
 
-		try (SafeCloseable safeCloseable =
-				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					true, "LPD-96689")) {
+		long backgroundTaskId = _staging.publishPortlet(
+			TestPropsValues.getUserId(), reportedExportImportConfiguration);
 
-			long backgroundTaskId = _staging.publishPortlet(
-				TestPropsValues.getUserId(), reportedExportImportConfiguration);
+		ExportImportTestUtil.retryAssert(
+			1, TimeUnit.SECONDS, 30, TimeUnit.SECONDS,
+			() -> {
+				BackgroundTask reportedBackgroundTask =
+					_backgroundTaskLocalService.getBackgroundTask(
+						backgroundTaskId);
 
-			ExportImportTestUtil.retryAssert(
-				1, TimeUnit.SECONDS, 30, TimeUnit.SECONDS,
-				() -> {
-					BackgroundTask reportedBackgroundTask =
-						_backgroundTaskLocalService.getBackgroundTask(
-							backgroundTaskId);
+				Assert.assertEquals(
+					BackgroundTaskConstants.STATUS_COMPLETED_WITH_ERRORS,
+					reportedBackgroundTask.getStatus());
+			});
 
-					Assert.assertEquals(
-						BackgroundTaskConstants.STATUS_COMPLETED_WITH_ERRORS,
-						reportedBackgroundTask.getStatus());
-				});
+		User adminUser = UserTestUtil.getAdminUser(testCompany.getCompanyId());
 
-			User adminUser = UserTestUtil.getAdminUser(
-				testCompany.getCompanyId());
+		ReportEntryResource reportEntryResource = ReportEntryResource.builder(
+		).authentication(
+			adminUser.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
 
-			ReportEntryResource reportEntryResource =
-				ReportEntryResource.builder(
-				).authentication(
-					adminUser.getEmailAddress(),
-					PropsValues.DEFAULT_ADMIN_PASSWORD
-				).endpoint(
-					testCompany.getVirtualHostname(),
-					PortalUtil.getPortalServerPort(false), "http"
-				).locale(
-					LocaleUtil.getDefault()
-				).build();
+		Page<ReportEntry> page =
+			reportEntryResource.getPublishProcessReportEntriesPage(
+				backgroundTaskId, null, null, Pagination.of(1, 10), null);
 
-			Page<ReportEntry> page =
-				reportEntryResource.getPublishProcessReportEntriesPage(
-					backgroundTaskId, null, null, Pagination.of(1, 10), null);
-
-			Assert.assertEquals(1, page.getTotalCount());
-		}
+		Assert.assertEquals(1, page.getTotalCount());
 	}
 
 	private void _testPostSitePublishProcessWithPortletScopedToPage()
@@ -1599,21 +1589,16 @@ public class PublishProcessResourceTest
 				Layout layout = LayoutTestUtil.addTypePortletLayout(
 					stagingGroup, parentLayout.getPlid());
 
-				try (SafeCloseable safeCloseable =
-						FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-							true, "LPD-96689")) {
+				PublishProcess publishProcess =
+					publishProcessResource.postSitePublishProcess(
+						stagingGroup.getExternalReferenceCode(), null, null,
+						_toPublishProcessRequest(
+							_toPortletDataHandlerTreeSelection(
+								null, new Layout[] {layout}, false, null),
+							RandomTestUtil.randomString()));
 
-					PublishProcess publishProcess =
-						publishProcessResource.postSitePublishProcess(
-							stagingGroup.getExternalReferenceCode(), null, null,
-							_toPublishProcessRequest(
-								_toPortletDataHandlerTreeSelection(
-									null, new Layout[] {layout}, false, null),
-								RandomTestUtil.randomString()));
-
-					ExportImportTestUtil.assertBackgroundTaskSuccessful(
-						publishProcess.getId());
-				}
+				ExportImportTestUtil.assertBackgroundTaskSuccessful(
+					publishProcess.getId());
 
 				Layout remoteParentLayout =
 					_layoutLocalService.getLayoutByExternalReferenceCode(

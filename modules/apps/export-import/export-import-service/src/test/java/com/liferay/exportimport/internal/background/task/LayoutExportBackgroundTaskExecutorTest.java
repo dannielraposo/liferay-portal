@@ -15,7 +15,6 @@ import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskResult;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatus;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatusRegistryUtil;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -220,18 +219,9 @@ public class LayoutExportBackgroundTaskExecutorTest {
 			true
 		);
 
-		try (MockedStatic<FeatureFlagManagerUtil>
-				featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
-					FeatureFlagManagerUtil.class);
-			MockedStatic<StagingGroupHelperUtil>
+		try (MockedStatic<StagingGroupHelperUtil>
 				stagingGroupHelperUtilMockedStatic = Mockito.mockStatic(
 					StagingGroupHelperUtil.class)) {
-
-			featureFlagManagerUtilMockedStatic.when(
-				() -> FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57655")
-			).thenReturn(
-				true
-			);
 
 			stagingGroupHelperUtilMockedStatic.when(
 				StagingGroupHelperUtil::getStagingGroupHelper

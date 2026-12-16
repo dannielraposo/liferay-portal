@@ -71,7 +71,6 @@ import com.liferay.portal.kernel.zip.ZipReader;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.staging.StagingGroupHelper;
@@ -181,9 +180,7 @@ public class ImportPreviewResourceTest
 		_testPostAssetLibraryImportPreviewWithSiteFile();
 	}
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-57655"), @FeatureFlag("LPD-85946")}
-	)
+	@FeatureFlag("LPD-85946")
 	@Override
 	@Test
 	public void testPostImportPreview() throws Exception {

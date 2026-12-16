@@ -18,7 +18,6 @@ import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.portal.kernel.exception.DuplicateGroupException;
 import com.liferay.portal.kernel.exception.GroupKeyException;
 import com.liferay.portal.kernel.exception.GroupParentException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -166,25 +165,6 @@ public class GroupImporterTest {
 	}
 
 	@Test
-	public void testImportGroupsWhenGroupExportImportIsDisabled()
-		throws Exception {
-
-		_setUpExportImportGroups(_createExportImportGroup("group", null));
-
-		Mockito.when(
-			_portletDataContext.getParameterMap()
-		).thenReturn(
-			_getParameterMap("group")
-		);
-
-		List<String> groupExternalReferenceCodes = _importGroups(false);
-
-		Assert.assertTrue(groupExternalReferenceCodes.isEmpty());
-
-		Mockito.verifyNoInteractions(_exportImportHelper);
-	}
-
-	@Test
 	public void testImportGroupsWhenGroupExportImportPermissionIsMissing()
 		throws Exception {
 
@@ -197,10 +177,7 @@ public class GroupImporterTest {
 			_getParameterMap("group")
 		);
 
-		try (MockedStatic<FeatureFlagManagerUtil>
-				featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
-					FeatureFlagManagerUtil.class);
-			MockedStatic<GroupPermissionUtil> groupPermissionUtilMockedStatic =
+		try (MockedStatic<GroupPermissionUtil> groupPermissionUtilMockedStatic =
 				Mockito.mockStatic(GroupPermissionUtil.class);
 			MockedStatic<StagingGroupHelperUtil>
 				stagingGroupHelperUtilMockedStatic = Mockito.mockStatic(
@@ -210,13 +187,6 @@ public class GroupImporterTest {
 				StagingGroupHelperUtil::getStagingGroupHelper
 			).thenReturn(
 				_stagingGroupHelper
-			);
-
-			featureFlagManagerUtilMockedStatic.when(
-				() -> FeatureFlagManagerUtil.isEnabled(
-					Mockito.anyLong(), Mockito.eq("LPD-57655"))
-			).thenReturn(
-				true
 			);
 
 			groupPermissionUtilMockedStatic.when(
@@ -351,7 +321,8 @@ public class GroupImporterTest {
 				"group", _getParameterMap("group"))
 		);
 
-		List<String> groupExternalReferenceCodes = _importGroups(true);
+		List<String> groupExternalReferenceCodes = _importGroups(
+			_portletDataContext);
 
 		Assert.assertTrue(groupExternalReferenceCodes.isEmpty());
 
@@ -656,26 +627,16 @@ public class GroupImporterTest {
 		).build();
 	}
 
-	private List<String> _importGroups(boolean groupExportImportEnabled)
+	private List<String> _importGroups(PortletDataContext portletDataContext)
 		throws Exception {
 
 		List<String> importedGroupExternalReferenceCodes = new ArrayList<>();
 
-		try (MockedStatic<FeatureFlagManagerUtil>
-				featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
-					FeatureFlagManagerUtil.class);
-			MockedStatic<GroupPermissionUtil> groupPermissionUtilMockedStatic =
+		try (MockedStatic<GroupPermissionUtil> groupPermissionUtilMockedStatic =
 				Mockito.mockStatic(GroupPermissionUtil.class);
 			MockedStatic<StagingGroupHelperUtil>
 				stagingGroupHelperUtilMockedStatic = Mockito.mockStatic(
 					StagingGroupHelperUtil.class)) {
-
-			featureFlagManagerUtilMockedStatic.when(
-				() -> FeatureFlagManagerUtil.isEnabled(
-					Mockito.anyLong(), Mockito.eq("LPD-57655"))
-			).thenReturn(
-				groupExportImportEnabled
-			);
 
 			stagingGroupHelperUtilMockedStatic.when(
 				StagingGroupHelperUtil::getStagingGroupHelper
@@ -684,7 +645,7 @@ public class GroupImporterTest {
 			);
 
 			_groupImporter.importGroups(
-				_portletDataContext,
+				portletDataContext,
 				(groupPortletDataContext, userId) ->
 					importedGroupExternalReferenceCodes.add(
 						GroupExportImportParameterUtil.
@@ -706,7 +667,7 @@ public class GroupImporterTest {
 			_getParameterMap(selectedGroupExternalReferenceCodes)
 		);
 
-		return _importGroups(true);
+		return _importGroups(_portletDataContext);
 	}
 
 	private Group _mockGroup(long parentGroupId) {

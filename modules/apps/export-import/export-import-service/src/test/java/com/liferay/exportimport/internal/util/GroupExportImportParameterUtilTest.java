@@ -8,7 +8,6 @@ package com.liferay.exportimport.internal.util;
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -246,25 +245,12 @@ public class GroupExportImportParameterUtilTest {
 	}
 
 	@Test
-	@TestInfo("LPD-109895")
-	public void testGetPhasesCountWhenGroupExportImportIsDisabled() {
-		Assert.assertEquals(
-			1,
-			_getPhasesCount(
-				false,
-				HashMapBuilder.put(
-					PortletDataHandlerKeys.GROUP_EXTERNAL_REFERENCE_CODES,
-					new String[] {RandomTestUtil.randomString()}
-				).build()));
-	}
-
-	@Test
 	@TestInfo("LPD-111134")
 	public void testGetPhasesCountWhenGroupIsNotTheInstanceGroup() {
 		Assert.assertEquals(
 			1,
 			_getPhasesCount(
-				false, true,
+				false,
 				HashMapBuilder.put(
 					PortletDataHandlerKeys.GROUP_EXTERNAL_REFERENCE_CODES,
 					new String[] {RandomTestUtil.randomString()}
@@ -277,7 +263,6 @@ public class GroupExportImportParameterUtilTest {
 		Assert.assertEquals(
 			1,
 			_getPhasesCount(
-				true,
 				GroupExportImportParameterUtil.getGroupExportParameterMap(
 					RandomTestUtil.randomString(),
 					HashMapBuilder.put(
@@ -289,7 +274,7 @@ public class GroupExportImportParameterUtilTest {
 	@Test
 	@TestInfo("LPD-109895")
 	public void testGetPhasesCountWhenParameterMapIsNull() {
-		Assert.assertEquals(1, _getPhasesCount(true, null));
+		Assert.assertEquals(1, _getPhasesCount(null));
 	}
 
 	@Test
@@ -298,7 +283,6 @@ public class GroupExportImportParameterUtilTest {
 		Assert.assertEquals(
 			3,
 			_getPhasesCount(
-				true,
 				HashMapBuilder.put(
 					PortletDataHandlerKeys.GROUP_EXTERNAL_REFERENCE_CODES,
 					new String[] {
@@ -311,7 +295,7 @@ public class GroupExportImportParameterUtilTest {
 	@Test
 	@TestInfo("LPD-109895")
 	public void testGetPhasesCountWithoutSelectedGroups() {
-		Assert.assertEquals(1, _getPhasesCount(true, Collections.emptyMap()));
+		Assert.assertEquals(1, _getPhasesCount(Collections.emptyMap()));
 	}
 
 	@Test
@@ -340,9 +324,8 @@ public class GroupExportImportParameterUtilTest {
 
 	@Test
 	public void testIsGroupExportImportEnabled() {
-		Assert.assertFalse(_isGroupExportImportEnabled(false, "LPD-57655"));
-		Assert.assertFalse(_isGroupExportImportEnabled(true));
-		Assert.assertTrue(_isGroupExportImportEnabled(true, "LPD-57655"));
+		Assert.assertFalse(_isGroupExportImportEnabled(false));
+		Assert.assertTrue(_isGroupExportImportEnabled(true));
 	}
 
 	@Test
@@ -372,8 +355,7 @@ public class GroupExportImportParameterUtilTest {
 	}
 
 	private int _getPhasesCount(
-		boolean companyGroup, boolean groupExportImportEnabled,
-		Map<String, String[]> parameterMap) {
+		boolean companyGroup, Map<String, String[]> parameterMap) {
 
 		long companyId = RandomTestUtil.randomLong();
 		long groupId = RandomTestUtil.randomLong();
@@ -386,18 +368,9 @@ public class GroupExportImportParameterUtilTest {
 			companyGroup
 		);
 
-		try (MockedStatic<FeatureFlagManagerUtil>
-				featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
-					FeatureFlagManagerUtil.class);
-			MockedStatic<StagingGroupHelperUtil>
+		try (MockedStatic<StagingGroupHelperUtil>
 				stagingGroupHelperUtilMockedStatic = Mockito.mockStatic(
 					StagingGroupHelperUtil.class)) {
-
-			featureFlagManagerUtilMockedStatic.when(
-				() -> FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57655")
-			).thenReturn(
-				groupExportImportEnabled
-			);
 
 			stagingGroupHelperUtilMockedStatic.when(
 				StagingGroupHelperUtil::getStagingGroupHelper
@@ -410,15 +383,11 @@ public class GroupExportImportParameterUtilTest {
 		}
 	}
 
-	private int _getPhasesCount(
-		boolean groupExportImportEnabled, Map<String, String[]> parameterMap) {
-
-		return _getPhasesCount(true, groupExportImportEnabled, parameterMap);
+	private int _getPhasesCount(Map<String, String[]> parameterMap) {
+		return _getPhasesCount(true, parameterMap);
 	}
 
-	private boolean _isGroupExportImportEnabled(
-		boolean companyGroup, String... featureFlagKeys) {
-
+	private boolean _isGroupExportImportEnabled(boolean companyGroup) {
 		long companyId = RandomTestUtil.randomLong();
 		long groupId = RandomTestUtil.randomLong();
 		StagingGroupHelper stagingGroupHelper = Mockito.mock(
@@ -430,21 +399,9 @@ public class GroupExportImportParameterUtilTest {
 			companyGroup
 		);
 
-		try (MockedStatic<FeatureFlagManagerUtil>
-				featureFlagManagerUtilMockedStatic = Mockito.mockStatic(
-					FeatureFlagManagerUtil.class);
-			MockedStatic<StagingGroupHelperUtil>
+		try (MockedStatic<StagingGroupHelperUtil>
 				stagingGroupHelperUtilMockedStatic = Mockito.mockStatic(
 					StagingGroupHelperUtil.class)) {
-
-			for (String featureFlagKey : featureFlagKeys) {
-				featureFlagManagerUtilMockedStatic.when(
-					() -> FeatureFlagManagerUtil.isEnabled(
-						companyId, featureFlagKey)
-				).thenReturn(
-					true
-				);
-			}
 
 			stagingGroupHelperUtilMockedStatic.when(
 				StagingGroupHelperUtil::getStagingGroupHelper

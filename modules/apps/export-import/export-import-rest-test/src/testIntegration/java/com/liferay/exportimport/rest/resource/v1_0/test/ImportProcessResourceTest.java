@@ -89,7 +89,6 @@ import com.liferay.portal.kernel.util.TempFileEntryUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.staging.StagingGroupHelper;
 
@@ -292,9 +291,7 @@ public class ImportProcessResourceTest
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-57655"), @FeatureFlag("LPD-85946")}
-	)
+	@FeatureFlag("LPD-85946")
 	@Override
 	@Test
 	public void testPostImportProcess() throws Exception {
@@ -1018,7 +1015,6 @@ public class ImportProcessResourceTest
 	}
 
 	private void _testPostImportProcessWhenFeatureFlagIsDisabled(
-			String featureFlagKey,
 			InstanceImportProcessRequest instanceImportProcessRequest)
 		throws Exception {
 
@@ -1028,7 +1024,7 @@ public class ImportProcessResourceTest
 				LoggerTestUtil.WARN);
 			SafeCloseable safeCloseable =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, featureFlagKey)) {
+					false, "LPD-85946")) {
 
 			assertHttpResponseStatusCode(
 				400,
@@ -1099,9 +1095,7 @@ public class ImportProcessResourceTest
 				PortletDataHandlerKeys.GROUP_EXTERNAL_REFERENCE_CODES));
 
 		_testPostImportProcessWhenFeatureFlagIsDisabled(
-			"LPD-57655", instanceImportProcessRequest);
-		_testPostImportProcessWhenFeatureFlagIsDisabled(
-			"LPD-85946", instanceImportProcessRequest);
+			instanceImportProcessRequest);
 	}
 
 	@TestInfo("LPD-117620")

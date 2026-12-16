@@ -67,7 +67,6 @@ import com.liferay.portal.kernel.zip.ZipReader;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -102,9 +101,7 @@ import org.osgi.framework.ServiceRegistration;
 /**
  * @author Petteri Karttunen
  */
-@FeatureFlags(
-	featureFlags = {@FeatureFlag("LPD-57655"), @FeatureFlag("LPD-85946")}
-)
+@FeatureFlag("LPD-85946")
 @RunWith(Arquillian.class)
 public class GroupExportImportTest {
 

@@ -19,7 +19,6 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -36,11 +35,7 @@ import org.junit.runner.RunWith;
 /**
  * @author Alberto Javier Moreno Lage
  */
-@FeatureFlags(
-	featureFlags = {
-		@FeatureFlag(value = "LPD-57655"), @FeatureFlag(value = "LPD-85946")
-	}
-)
+@FeatureFlag("LPD-85946")
 @RunWith(Arquillian.class)
 public class SiteCompanyBatchEnginePortletDataHandlerTest
 	extends BaseCompanyBatchEnginePortletDataHandlerTestCase {

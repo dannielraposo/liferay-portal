@@ -9,7 +9,6 @@ import com.liferay.exportimport.rest.dto.v1_0.AssetLibrary;
 import com.liferay.exportimport.rest.dto.v1_0.Site;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.ws.rs.BadRequestException;
@@ -29,9 +28,7 @@ public class GroupUtilTest {
 	public static LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-57655"), @FeatureFlag("LPD-85946")}
-	)
+	@FeatureFlag("LPD-85946")
 	@Test
 	public void testGetGroupExternalReferenceCodes() {
 		String assetLibraryExternalReferenceCode =
@@ -59,22 +56,6 @@ public class GroupUtilTest {
 		Assert.assertArrayEquals(
 			new String[0],
 			GroupUtil.getGroupExternalReferenceCodes(_COMPANY_ID, null, null));
-
-		try {
-			GroupUtil.getGroupExternalReferenceCodes(
-				_COMPANY_ID,
-				new AssetLibrary[] {
-					_toAssetLibrary(RandomTestUtil.randomString())
-				},
-				null);
-
-			Assert.fail();
-		}
-		catch (BadRequestException badRequestException) {
-			Assert.assertEquals(
-				"Asset libraries require the feature flag \"LPD-57655\"",
-				badRequestException.getMessage());
-		}
 
 		try {
 			GroupUtil.getGroupExternalReferenceCodes(

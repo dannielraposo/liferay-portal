@@ -29,7 +29,6 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -73,7 +72,6 @@ public class LayoutStagingBackgroundTaskExecutorTest {
 			ExportImportReportEntryConstants.TYPE_ERROR);
 	}
 
-	@FeatureFlag("LPD-96689")
 	@Test
 	public void testGetStatusCompletedWithErrorsWhenReportEntryTypeIsWarning()
 		throws Exception {
@@ -86,15 +84,6 @@ public class LayoutStagingBackgroundTaskExecutorTest {
 	@Test
 	public void testGetStatusSuccessful() throws Exception {
 		_assertStatus(BackgroundTaskConstants.STATUS_SUCCESSFUL, null);
-	}
-
-	@Test
-	public void testGetStatusSuccessfulWhenReportEntryTypeIsWarning()
-		throws Exception {
-
-		_assertStatus(
-			BackgroundTaskConstants.STATUS_SUCCESSFUL,
-			ExportImportReportEntryConstants.TYPE_WARNING);
 	}
 
 	private void _assertStatus(int expectedStatus, Integer reportEntryType)

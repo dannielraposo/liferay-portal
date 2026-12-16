@@ -85,7 +85,6 @@ import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.FeatureFlag;
-import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.staging.StagingGroupHelper;
 
@@ -353,9 +352,7 @@ public class ExportProcessResourceTest
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 	}
 
-	@FeatureFlags(
-		featureFlags = {@FeatureFlag("LPD-57655"), @FeatureFlag("LPD-85946")}
-	)
+	@FeatureFlag("LPD-85946")
 	@Override
 	@Test
 	public void testPostExportProcess() throws Exception {
@@ -1046,7 +1043,6 @@ public class ExportProcessResourceTest
 	}
 
 	private void _testPostExportProcessWhenFeatureFlagIsDisabled(
-			String featureFlagKey,
 			InstanceExportProcessRequest instanceExportProcessRequest)
 		throws Exception {
 
@@ -1056,7 +1052,7 @@ public class ExportProcessResourceTest
 				LoggerTestUtil.WARN);
 			SafeCloseable safeCloseable =
 				FeatureFlagTestUtil.setFeatureFlagsWithSafeCloseable(
-					false, featureFlagKey)) {
+					false, "LPD-85946")) {
 
 			assertHttpResponseStatusCode(
 				400,
@@ -1116,9 +1112,7 @@ public class ExportProcessResourceTest
 		Assert.assertEquals(fileEntries.toString(), 1, fileEntries.size());
 
 		_testPostExportProcessWhenFeatureFlagIsDisabled(
-			"LPD-57655", instanceExportProcessRequest);
-		_testPostExportProcessWhenFeatureFlagIsDisabled(
-			"LPD-85946", instanceExportProcessRequest);
+			instanceExportProcessRequest);
 	}
 
 	@TestInfo("LPD-90359")
