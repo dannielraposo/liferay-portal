@@ -7,7 +7,6 @@ import {expect, mergeTests} from '@playwright/test';
 
 import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {documentLibraryPagesTest} from '../../../fixtures/documentLibraryPages.fixtures';
-import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {pageViewModePagesTest} from '../../../fixtures/pageViewModePagesTest';
@@ -20,9 +19,6 @@ export const test = mergeTests(
 	documentLibraryPagesTest,
 	productMenuPageTest,
 	exportImportPagesTest,
-	featureFlagsTest({
-		'LPD-57655': {enabled: true},
-	}),
 	loginTest(),
 	stagingPageTest
 );
@@ -30,9 +26,6 @@ export const test = mergeTests(
 const portletTest = mergeTests(
 	apiHelpersTest,
 	exportImportPagesTest,
-	featureFlagsTest({
-		'LPD-57655': {enabled: true},
-	}),
 	isolatedSiteTest,
 	loginTest(),
 	pageViewModePagesTest

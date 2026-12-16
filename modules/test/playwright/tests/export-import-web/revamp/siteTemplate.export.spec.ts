@@ -16,7 +16,6 @@ export const test = mergeTests(
 	exportImportPagesTest,
 	featureFlagsTest({
 		'LPD-38869': {enabled: false},
-		'LPD-57655': {enabled: true},
 		'LPS-178052': {enabled: true},
 	}),
 	loginTest()

@@ -6,7 +6,6 @@
 import {mergeTests} from '@playwright/test';
 
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
-import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import getRandomString from '../../../utils/getRandomString';
 import {ObjectEntryFolderExternalReferenceCode} from '../../../utils/objectEntryFolderConstants';
@@ -17,9 +16,6 @@ import {exportAndDownloadLar} from './utils/exportAndDownloadLar';
 export const test = mergeTests(
 	dataApiHelpersTest,
 	exportImportPagesTest,
-	featureFlagsTest({
-		'LPD-57655': {enabled: true},
-	}),
 	loginTest()
 );
 

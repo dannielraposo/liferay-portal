@@ -7,7 +7,6 @@ import {ObjectDefinition} from '@liferay/object-admin-rest-client-js/v1_0';
 import {expect, mergeTests} from '@playwright/test';
 
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
-import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import {addCMSAdministrator} from '../../../utils/addCMSAdministrator';
 import {applyFDSSelectionFilter} from '../../../utils/applyFDSSelectionFilter';
@@ -32,9 +31,6 @@ const testWithExportImport = mergeTests(
 	cmsPagesTest,
 	dataApiHelpersTest,
 	exportImportPagesTest,
-	featureFlagsTest({
-		'LPD-57655': {enabled: true},
-	}),
 	loginTest(),
 	structureBuilderPagesTest
 );

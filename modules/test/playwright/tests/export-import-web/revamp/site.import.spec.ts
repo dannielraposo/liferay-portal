@@ -20,9 +20,6 @@ import {exportAndDownloadLar} from './utils/exportAndDownloadLar';
 export const test = mergeTests(
 	dataApiHelpersTest,
 	exportImportPagesTest,
-	featureFlagsTest({
-		'LPD-57655': {enabled: true},
-	}),
 	globalMenuPagesTest,
 	isolatedSiteTest,
 	loginTest()
@@ -32,7 +29,6 @@ const testWithWiki = mergeTests(
 	test,
 	featureFlagsTest({
 		'LPD-35013': {enabled: true},
-		'LPD-57655': {enabled: true},
 	})
 );
 

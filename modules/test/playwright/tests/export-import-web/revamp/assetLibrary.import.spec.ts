@@ -8,20 +8,12 @@ import {createReadStream} from 'fs';
 import path from 'path';
 
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
-import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../fixtures/loginTest';
 import getRandomString from '../../../utils/getRandomString';
 import {exportImportPagesTest} from './fixtures/exportImportPagesTest';
 import {exportAndDownloadLar} from './utils/exportAndDownloadLar';
 
-const test = mergeTests(
-	dataApiHelpersTest,
-	exportImportPagesTest,
-	featureFlagsTest({
-		'LPD-57655': {enabled: true},
-	}),
-	loginTest()
-);
+const test = mergeTests(dataApiHelpersTest, exportImportPagesTest, loginTest());
 
 test(
 	'Can import an asset library scoped lar file into another asset library',

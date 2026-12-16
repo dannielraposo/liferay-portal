@@ -23,7 +23,6 @@ import {systemSettingsPageTest} from '../../../fixtures/systemSettingsPageTest';
 import {uiElementsPageTest} from '../../../fixtures/uiElementsTest';
 import {webContentDisplayPageTest} from '../../../fixtures/webContentDisplayPageTest';
 import getRandomString from '../../../utils/getRandomString';
-import {normalizeRestPath} from '../../../utils/normalizeRestPath';
 import {PORTLET_URLS} from '../../../utils/portletUrls';
 import {reloadUntilVisible} from '../../../utils/reloadUntilVisible';
 import {enableLocalStaging} from '../../../utils/staging';
@@ -546,17 +545,6 @@ const STAGING_PROCESSES_NAMESPACE =
 
 const XSS_PAYLOAD = "<img src=x onerror=alert('XSS98204')>";
 
-// Object labels are sanitized when they are stored, so only markup survives
-
-const OBJECT_LABEL_PAYLOAD = '<b>XSS98204</b>';
-
-// The import options are rendered by the legacy export/import UI
-
-const testWithLegacyExportImportUI = mergeTests(
-	test,
-	featureFlagsTest({'LPD-57655': {enabled: false}})
-);
-
 function collectDialogs(page: Page) {
 	const dialogs: string[] = [];
 
@@ -708,61 +696,6 @@ test(
 		await expect(summary.getByText(XSS_PAYLOAD)).toBeVisible();
 
 		expect(dialogs).toHaveLength(0);
-	}
-);
-
-testWithLegacyExportImportUI(
-	'An object plural label in the import options is not rendered as markup',
-	{tag: '@LPD-98204'},
-	async ({apiHelpers, exportImportPage, page}) => {
-		const objectDefinition =
-			await apiHelpers.objectAdmin.postRandomObjectDefinition({
-				scope: 'site',
-				status: {code: 0},
-			});
-
-		apiHelpers.data.push({
-			id: objectDefinition.id,
-			type: 'objectDefinition',
-		});
-
-		await apiHelpers.patch(
-			`${apiHelpers.baseUrl}object-admin/v1.0/object-definitions/${objectDefinition.id}`,
-			{pluralLabel: {en_US: OBJECT_LABEL_PAYLOAD}}
-		);
-
-		const site = await apiHelpers.headlessAdminSite.postSite({
-			name: getRandomString(),
-		});
-
-		await apiHelpers.objectEntry.postObjectEntry(
-			{textField: getRandomString()},
-			`${normalizeRestPath(objectDefinition.restContextPath)}/scopes/${site.id}`
-		);
-
-		// Export the site with the object entries
-
-		await exportImportPage.goToExport(site.friendlyUrlPath);
-
-		const filePath = await exportImportPage.export({
-			exportAllPortlets: true,
-		});
-
-		// Upload the export to another site
-
-		const targetSite = await apiHelpers.headlessAdminSite.postSite({
-			name: getRandomString(),
-		});
-
-		await exportImportPage.goToImport(targetSite.friendlyUrlPath);
-
-		await exportImportPage.selectImportFile({filePath});
-
-		// The payload is rendered as text
-
-		await expect(
-			page.getByText(OBJECT_LABEL_PAYLOAD).first()
-		).toBeVisible();
 	}
 );
 

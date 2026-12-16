@@ -18,7 +18,6 @@ export const test = mergeTests(
 	dataApiHelpersTest,
 	exportImportPagesTest,
 	featureFlagsTest({
-		'LPD-57655': {enabled: true},
 		'LPD-85946': {enabled: true},
 	}),
 	globalMenuPagesTest,

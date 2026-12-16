@@ -5,17 +5,10 @@
 
 import {expect, mergeTests} from '@playwright/test';
 
-import {featureFlagsTest} from '../../../../fixtures/featureFlagsTest';
 import {loginTest} from '../../../../fixtures/loginTest';
 import {cmsPagesTest} from '../fixtures/cmsPagesTest';
 
-const test = mergeTests(
-	cmsPagesTest,
-	featureFlagsTest({
-		'LPD-57655': {enabled: true},
-	}),
-	loginTest()
-);
+const test = mergeTests(cmsPagesTest, loginTest());
 
 test(
 	'The Vocabularies view exposes separate Export and Import items for Vocabularies and Tags',
