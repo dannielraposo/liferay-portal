@@ -56,13 +56,6 @@ public class GroupUtil {
 	public static String[] getGroupExternalReferenceCodes(
 		long companyId, AssetLibrary[] assetLibraries, Site[] sites) {
 
-		if (ArrayUtil.isNotEmpty(assetLibraries) &&
-			!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57655")) {
-
-			throw new BadRequestException(
-				"Asset libraries require the feature flag \"LPD-57655\"");
-		}
-
 		if (ArrayUtil.isNotEmpty(sites) &&
 			!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-85946")) {
 

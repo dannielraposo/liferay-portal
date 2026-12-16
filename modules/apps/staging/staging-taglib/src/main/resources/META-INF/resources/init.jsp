@@ -76,7 +76,6 @@ page import="com.liferay.portal.kernel.portlet.PortletBagPool" %><%@
 page import="com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder" %><%@
 page import="com.liferay.portal.kernel.scheduler.SchedulerException" %><%@
 page import="com.liferay.portal.kernel.security.auth.AuthException" %><%@
-page import="com.liferay.portal.kernel.security.auth.CompanyThreadLocal" %><%@
 page import="com.liferay.portal.kernel.security.auth.RemoteAuthException" %><%@
 page import="com.liferay.portal.kernel.security.permission.ActionKeys" %><%@
 page import="com.liferay.portal.kernel.security.permission.ResourceActionsUtil" %><%@

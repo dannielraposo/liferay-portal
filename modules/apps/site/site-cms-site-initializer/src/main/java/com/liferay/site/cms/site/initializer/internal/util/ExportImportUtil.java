@@ -10,7 +10,6 @@ import com.liferay.asset.tags.constants.AssetTagsAdminPortletKeys;
 import com.liferay.exportimport.constants.ExportImportPortletKeys;
 import com.liferay.exportimport.kernel.lar.DefaultConfigurationPortletDataHandler;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -21,7 +20,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Portlet;
-import com.liferay.portal.kernel.portlet.LiferayWindowState;
 import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -42,122 +40,42 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class ExportImportUtil {
 
-	public static JSONObject getActionItemJSONObject(
-		HttpServletRequest httpServletRequest, String labelKey,
-		String portletResource, String symbolLeft, String tabs2,
-		String titleKey, ThemeDisplay themeDisplay) {
-
-		if (!_hasConfigurationPermission(portletResource, themeDisplay)) {
-			return null;
-		}
-
-		return JSONUtil.put(
-			"href",
-			_getControlPanelPortletURL(
-				themeDisplay.getScopeGroup(), httpServletRequest,
-				portletResource, tabs2)
-		).put(
-			"label", LanguageUtil.get(httpServletRequest, labelKey)
-		).put(
-			"redirect", themeDisplay.getURLCurrent()
-		).put(
-			"symbolLeft", symbolLeft
-		).put(
-			"target", "modal"
-		).put(
-			"title", LanguageUtil.get(httpServletRequest, titleKey)
-		);
-	}
-
-	public static JSONObject getActionItemJSONObject(
-		HttpServletRequest httpServletRequest, String languageKey,
-		String portletResource, ThemeDisplay themeDisplay) {
-
-		if (!_hasConfigurationPermission(portletResource, themeDisplay)) {
-			return null;
-		}
-
-		return JSONUtil.put(
-			"href",
-			_getControlPanelPortletURL(
-				themeDisplay.getScopeGroup(), httpServletRequest,
-				portletResource, null)
-		).put(
-			"label", LanguageUtil.get(httpServletRequest, languageKey)
-		).put(
-			"redirect", themeDisplay.getURLCurrent()
-		).put(
-			"target", "modal"
-		);
-	}
-
 	public static JSONArray getCategorizationActionItemsJSONArray(
 		HttpServletRequest httpServletRequest, ThemeDisplay themeDisplay) {
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-57655")) {
-
-			return _putAll(
-				getExportActionItemJSONObject(
-					httpServletRequest,
-					AssetCategoriesAdminPortletKeys.ASSET_CATEGORIES_ADMIN,
-					"export-vocabularies", themeDisplay),
-				getImportActionItemJSONObject(
-					httpServletRequest,
-					AssetCategoriesAdminPortletKeys.ASSET_CATEGORIES_ADMIN,
-					"import-vocabularies", themeDisplay),
-				getExportActionItemJSONObject(
-					httpServletRequest,
-					AssetTagsAdminPortletKeys.ASSET_TAGS_ADMIN, "export-tags",
-					themeDisplay),
-				getImportActionItemJSONObject(
-					httpServletRequest,
-					AssetTagsAdminPortletKeys.ASSET_TAGS_ADMIN, "import-tags",
-					themeDisplay));
-		}
-
 		return _putAll(
-			getActionItemJSONObject(
-				httpServletRequest, "export-import-vocabularies",
+			getExportActionItemJSONObject(
+				httpServletRequest,
 				AssetCategoriesAdminPortletKeys.ASSET_CATEGORIES_ADMIN,
-				themeDisplay),
-			getActionItemJSONObject(
-				httpServletRequest, "export-import-tags",
-				AssetTagsAdminPortletKeys.ASSET_TAGS_ADMIN, themeDisplay));
+				"export-vocabularies", themeDisplay),
+			getImportActionItemJSONObject(
+				httpServletRequest,
+				AssetCategoriesAdminPortletKeys.ASSET_CATEGORIES_ADMIN,
+				"import-vocabularies", themeDisplay),
+			getExportActionItemJSONObject(
+				httpServletRequest, AssetTagsAdminPortletKeys.ASSET_TAGS_ADMIN,
+				"export-tags", themeDisplay),
+			getImportActionItemJSONObject(
+				httpServletRequest, AssetTagsAdminPortletKeys.ASSET_TAGS_ADMIN,
+				"import-tags", themeDisplay));
 	}
 
 	public static JSONObject getExportActionItemJSONObject(
 		HttpServletRequest httpServletRequest, String portletResource,
 		String titleKey, ThemeDisplay themeDisplay) {
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-57655")) {
-
-			return _getActionItemJSONObject(
-				httpServletRequest, "/revamp/export/view_export.jsp",
-				portletResource, "export", titleKey, themeDisplay);
-		}
-
-		return getActionItemJSONObject(
-			httpServletRequest, "export", portletResource, "export", "export",
-			titleKey, themeDisplay);
+		return _getActionItemJSONObject(
+			httpServletRequest, "/revamp/export/view_export.jsp",
+			portletResource, "export", titleKey, themeDisplay);
 	}
 
 	public static JSONObject getImportActionItemJSONObject(
 		HttpServletRequest httpServletRequest, String portletResource,
 		String titleKey, ThemeDisplay themeDisplay) {
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				themeDisplay.getCompanyId(), "LPD-57655")) {
-
-			return _getActionItemJSONObject(
-				httpServletRequest, "/revamp/import/view_import.jsp",
-				portletResource, "import", titleKey, themeDisplay);
-		}
-
-		return getActionItemJSONObject(
-			httpServletRequest, "import", portletResource, "import", "import",
-			titleKey, themeDisplay);
+		return _getActionItemJSONObject(
+			httpServletRequest, "/revamp/import/view_import.jsp",
+			portletResource, "import", titleKey, themeDisplay);
 	}
 
 	private static JSONObject _getActionItemJSONObject(
@@ -189,30 +107,6 @@ public class ExportImportUtil {
 		).put(
 			"title", title
 		);
-	}
-
-	private static String _getControlPanelPortletURL(
-		Group group, HttpServletRequest httpServletRequest,
-		String portletResource, String tabs2) {
-
-		return PortletURLBuilder.create(
-			PortalUtil.getControlPanelPortletURL(
-				httpServletRequest, group,
-				ExportImportPortletKeys.EXPORT_IMPORT, 0, 0,
-				PortletRequest.RENDER_PHASE)
-		).setMVCRenderCommandName(
-			"/export_import/export_import"
-		).setRedirect(
-			PortalUtil.getCurrentURL(httpServletRequest)
-		).setPortletResource(
-			portletResource
-		).setTabs2(
-			tabs2
-		).setParameter(
-			"returnToFullPageURL", PortalUtil.getCurrentURL(httpServletRequest)
-		).setWindowState(
-			LiferayWindowState.POP_UP
-		).buildString();
 	}
 
 	private static PortletURL _getPortletURL(

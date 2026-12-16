@@ -23,13 +23,11 @@ import com.liferay.portal.kernel.backgroundtask.BackgroundTaskResult;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.security.auth.HttpPrincipal;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -42,7 +40,6 @@ import java.io.File;
 import java.io.Serializable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -107,18 +104,17 @@ public class LayoutRemoteStagingBackgroundTaskExecutor
 
 			Map<Long, Boolean> layoutIdMap =
 				(Map<Long, Boolean>)settingsMap.get("layoutIdMap");
-			long targetGroupId = MapUtil.getLong(settingsMap, "targetGroupId");
 
 			Map<String, Serializable> taskContextMap =
 				backgroundTask.getTaskContextMap();
 
 			httpPrincipal = (HttpPrincipal)taskContextMap.get("httpPrincipal");
 
-			file = exportLayoutsAsFile(
-				exportImportConfiguration, layoutIdMap, targetGroupId,
-				httpPrincipal);
+			file = _exportLayoutsAsFile(exportImportConfiguration, layoutIdMap);
 
 			String checksum = FileUtil.getMD5Checksum(file);
+
+			long targetGroupId = MapUtil.getLong(settingsMap, "targetGroupId");
 
 			stagingRequestId = StagingServiceHttp.createStagingRequest(
 				httpPrincipal, targetGroupId, checksum);
@@ -198,10 +194,9 @@ public class LayoutRemoteStagingBackgroundTaskExecutor
 			missingReferences);
 	}
 
-	protected File exportLayoutsAsFile(
+	private File _exportLayoutsAsFile(
 			ExportImportConfiguration exportImportConfiguration,
-			Map<Long, Boolean> layoutIdMap, long remoteGroupId,
-			HttpPrincipal httpPrincipal)
+			Map<Long, Boolean> layoutIdMap)
 		throws PortalException {
 
 		List<Layout> layouts = new ArrayList<>();
@@ -240,23 +235,6 @@ public class LayoutRemoteStagingBackgroundTaskExecutor
 					continue;
 				}
 
-				List<Layout> parentLayouts = Collections.emptyList();
-
-				if (!FeatureFlagManagerUtil.isEnabled(
-						layout.getCompanyId(), "LPD-96689")) {
-
-					parentLayouts = _getMissingRemoteParentLayouts(
-						httpPrincipal, layout, remoteGroupId);
-				}
-
-				for (Layout parentLayout : parentLayouts) {
-					if (layouts.contains(parentLayout)) {
-						continue;
-					}
-
-					layouts.add(parentLayout);
-				}
-
 				boolean includeChildren = entry.getValue();
 
 				if (!includeChildren) {
@@ -286,39 +264,6 @@ public class LayoutRemoteStagingBackgroundTaskExecutor
 			exportImportConfiguration);
 	}
 
-	/**
-	 * @see com.liferay.portal.lar.ExportImportHelperImpl#getMissingParentLayouts(
-	 *      Layout, long)
-	 */
-	private List<Layout> _getMissingRemoteParentLayouts(
-			HttpPrincipal httpPrincipal, Layout layout, long remoteGroupId)
-		throws PortalException {
-
-		List<Layout> missingRemoteParentLayouts = new ArrayList<>();
-
-		long parentLayoutId = layout.getParentLayoutId();
-
-		while (parentLayoutId > 0) {
-			Layout parentLayout = _layoutLocalService.getLayout(
-				layout.getGroupId(), layout.isPrivateLayout(), parentLayoutId);
-
-			if (StagingServiceHttp.hasRemoteLayout(
-					httpPrincipal, parentLayout.getUuid(), remoteGroupId,
-					parentLayout.isPrivateLayout())) {
-
-				// If one parent is found, all others are assumed to exist
-
-				break;
-			}
-
-			missingRemoteParentLayouts.add(parentLayout);
-
-			parentLayoutId = parentLayout.getParentLayoutId();
-		}
-
-		return missingRemoteParentLayouts;
-	}
-
 	private static final Log _log = LogFactoryUtil.getLog(
 		LayoutRemoteStagingBackgroundTaskExecutor.class);
 
@@ -327,9 +272,6 @@ public class LayoutRemoteStagingBackgroundTaskExecutor
 
 	@Reference
 	private ExportImportLocalService _exportImportLocalService;
-
-	@Reference
-	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private Staging _staging;

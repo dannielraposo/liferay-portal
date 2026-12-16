@@ -52,7 +52,6 @@ import jakarta.ws.rs.BadRequestException;
 
 import java.io.File;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -79,8 +78,9 @@ public class ImportPreviewUtil {
 						userId, UserIdStrategy.CURRENT_USER_ID),
 					zipReader);
 
-			List<ExportImportGroup> exportImportGroups = _getExportImportGroups(
-				scopeGroup.getCompanyId(), portletDataContext);
+			List<ExportImportGroup> exportImportGroups =
+				ExportImportHelperUtil.getExportImportGroups(
+					portletDataContext);
 
 			ManifestSummary manifestSummary =
 				ExportImportHelperUtil.getManifestSummary(portletDataContext);
@@ -242,10 +242,6 @@ public class ImportPreviewUtil {
 	private static AssetLibrary[] _getAssetLibraries(
 		long companyId, List<ExportImportGroup> exportImportGroups) {
 
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57655")) {
-			return new AssetLibrary[0];
-		}
-
 		return TransformUtil.transformToArray(
 			ListUtil.filter(exportImportGroups, ExportImportGroup::isDepot),
 			exportImportGroup -> new AssetLibrary() {
@@ -261,17 +257,6 @@ public class ImportPreviewUtil {
 				}
 			},
 			AssetLibrary.class);
-	}
-
-	private static List<ExportImportGroup> _getExportImportGroups(
-			long companyId, PortletDataContext portletDataContext)
-		throws Exception {
-
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57655")) {
-			return Collections.emptyList();
-		}
-
-		return ExportImportHelperUtil.getExportImportGroups(portletDataContext);
 	}
 
 	private static Site[] _getSites(

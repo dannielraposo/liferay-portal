@@ -15,7 +15,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.content.security.policy.ContentSecurityPolicyNonceProviderUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -24,9 +23,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.portlet.LiferayPortletURL;
-import com.liferay.portal.kernel.portlet.LiferayWindowState;
-import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -34,11 +30,9 @@ import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.servlet.taglib.BaseDynamicInclude;
 import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.JavaConstants;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
@@ -208,96 +202,29 @@ public class StagingIndicatorDynamicInclude extends BaseDynamicInclude {
 			return null;
 		}
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				stagingGroupId.getCompanyId(), "LPD-96689")) {
-
-			ThemeDisplay themeDisplay =
-				(ThemeDisplay)httpServletRequest.getAttribute(
-					WebKeys.THEME_DISPLAY);
-
-			return JSONUtil.put(
-				"href",
-				PortletURLBuilder.create(
-					_portal.getControlPanelPortletURL(
-						httpServletRequest, stagingGroupId,
-						StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0,
-						PortletRequest.RENDER_PHASE)
-				).setMVCRenderCommandName(
-					"/staging_processes/view_new_publish"
-				).setBackURL(
-					themeDisplay.getURLCurrent()
-				).setParameter(
-					"groupId",
-					_staging.getLiveGroupId(stagingGroupId.getGroupId())
-				).buildString()
-			).put(
-				"label", _language.get(httpServletRequest, "publish-to-live")
-			).put(
-				"symbolLeft", "cards2"
-			);
-		}
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
 
 		return JSONUtil.put(
-			"action", "publishToLive"
+			"href",
+			PortletURLBuilder.create(
+				_portal.getControlPanelPortletURL(
+					httpServletRequest, stagingGroupId,
+					StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0,
+					PortletRequest.RENDER_PHASE)
+			).setMVCRenderCommandName(
+				"/staging_processes/view_new_publish"
+			).setBackURL(
+				themeDisplay.getURLCurrent()
+			).setParameter(
+				"groupId", _staging.getLiveGroupId(stagingGroupId.getGroupId())
+			).buildString()
 		).put(
 			"label", _language.get(httpServletRequest, "publish-to-live")
 		).put(
-			"publishURL",
-			_getPublishToLiveURL(stagingGroupId, httpServletRequest)
-		).put(
 			"symbolLeft", "cards2"
 		);
-	}
-
-	private String _getPublishToLiveURL(
-			Group group, HttpServletRequest httpServletRequest)
-		throws PortletException {
-
-		LiferayPortletURL liferayPortletURL = PortletURLFactoryUtil.create(
-			httpServletRequest, PortletKeys.EXPORT_IMPORT,
-			PortletRequest.RENDER_PHASE);
-
-		liferayPortletURL.setParameter(
-			"mvcRenderCommandName", "/export_import/publish_layouts_simple");
-
-		String cmd = Constants.PUBLISH_TO_LIVE;
-
-		if (group.isStagedRemotely()) {
-			cmd = Constants.PUBLISH_TO_REMOTE;
-		}
-
-		liferayPortletURL.setParameter(Constants.CMD, cmd);
-		liferayPortletURL.setParameter(
-			"groupId", String.valueOf(group.getGroupId()));
-		liferayPortletURL.setParameter(
-			"localPublishing", String.valueOf(!group.isStagedRemotely()));
-		liferayPortletURL.setParameter("quickPublish", Boolean.TRUE.toString());
-		liferayPortletURL.setParameter(
-			"remoteAddress", group.getTypeSettingsProperty("remoteAddress"));
-		liferayPortletURL.setParameter(
-			"remotePort", group.getTypeSettingsProperty("remotePort"));
-		liferayPortletURL.setParameter(
-			"remotePathContext",
-			group.getTypeSettingsProperty("remotePathContext"));
-		liferayPortletURL.setParameter(
-			"remoteGroupId", group.getTypeSettingsProperty("remoteGroupId"));
-		liferayPortletURL.setParameter(
-			"secureConnection",
-			group.getTypeSettingsProperty("secureConnection"));
-		liferayPortletURL.setParameter(
-			"secureConnection",
-			group.getTypeSettingsProperty("secureConnection"));
-		liferayPortletURL.setParameter(
-			"sourceGroupId", String.valueOf(group.getGroupId()));
-
-		Group liveGroup = _staging.getLiveGroup(group.getGroupId());
-
-		liferayPortletURL.setParameter(
-			"targetGroupId", String.valueOf(liveGroup.getGroupId()));
-
-		liferayPortletURL.setWindowState(LiferayWindowState.POP_UP);
-
-		return liferayPortletURL.toString();
 	}
 
 	private Map<String, Object> _getReactData(

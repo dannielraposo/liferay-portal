@@ -36,7 +36,7 @@ boolean showStagingConfiguration = ParamUtil.getBoolean(request, "showStagingCon
 			portletName="<%= StagingConfigurationPortletKeys.STAGING_CONFIGURATION %>"
 		/>
 	</c:when>
-	<c:when test='<%= FeatureFlagManagerUtil.isEnabled(company.getCompanyId(), "LPD-96689") && (liveGroup != null) %>'>
+	<c:when test="<%= liveGroup != null %>">
 		<liferay-util:include page="/revamp/publish/view_publish.jsp" servletContext='<%= (ServletContext)request.getAttribute("exportImportWebServletContext") %>' />
 	</c:when>
 	<c:otherwise>

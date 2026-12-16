@@ -299,9 +299,7 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 				excludeDataAlwaysStaged, groupId);
 		}
 
-		if (FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57655") &&
-			_isSpaceDepotEntry(groupId)) {
-
+		if (_isSpaceDepotEntry(groupId)) {
 			return ListUtil.filter(
 				_getPortlets(
 					companyId, new DataLevel[] {DataLevel.SITE},
@@ -888,9 +886,7 @@ public class ExportImportHelperImpl implements ExportImportHelper {
 		if (((group.isRegularSite() && group.isSite() &&
 			  FeatureFlagManagerUtil.isEnabled(
 				  group.getCompanyId(), "LPD-85946")) ||
-			 (group.isDepot() &&
-			  FeatureFlagManagerUtil.isEnabled(
-				  group.getCompanyId(), "LPD-57655"))) &&
+			 group.isDepot()) &&
 			group.isActive() && !group.isCMS() && !group.isStaged() &&
 			!group.isStagingGroup() &&
 			!stagingGroupHelper.isCompanyGroup(group)) {

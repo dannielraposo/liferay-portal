@@ -5,32 +5,14 @@
 
 import {Align, ClayDropDownWithItems} from '@clayui/drop-down';
 import ClayIcon from '@clayui/icon';
-import {openModal} from 'frontend-js-components-web';
 import PropTypes from 'prop-types';
 import React from 'react';
 
 const Component = ({iconClass, iconName, items, title}) => {
-	const tranformedItems = items.map((item) => {
-		if (item.action && item.action === 'publishToLive') {
-			return {
-				...item,
-				onClick() {
-					openModal({
-						title: item.label,
-						url: item.publishURL,
-					});
-				},
-			};
-		}
-		else {
-			return item;
-		}
-	});
-
 	return (
 		<ClayDropDownWithItems
 			alignmentPosition={Align.BottomCenter}
-			items={tranformedItems}
+			items={items}
 			trigger={
 				<button className="staging-indicator-button">
 					<ClayIcon className={iconClass} symbol={iconName} />

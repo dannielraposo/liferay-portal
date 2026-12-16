@@ -9,20 +9,6 @@
 
 <%
 String tabs2 = ParamUtil.getString(request, "tabs2", "export");
-
-String returnToFullPageURL = ParamUtil.getString(request, "returnToFullPageURL");
-
-PortletURL portletURL = PortletURLBuilder.createRenderURL(
-	renderResponse
-).setMVCRenderCommandName(
-	"/export_import/export_import"
-).setRedirect(
-	ParamUtil.getString(request, "redirect")
-).setPortletResource(
-	portletResource
-).setParameter(
-	"returnToFullPageURL", returnToFullPageURL
-).buildPortletURL();
 %>
 
 <c:choose>
@@ -32,33 +18,6 @@ PortletURL portletURL = PortletURLBuilder.createRenderURL(
 		</div>
 	</c:when>
 	<c:otherwise>
-		<c:if test='<%= !FeatureFlagManagerUtil.isEnabled(themeDisplay.getCompanyId(), "LPD-57655") %>'>
-			<clay:navigation-bar
-				navigationItems='<%=
-					new JSPNavigationItemList(pageContext) {
-						{
-							portletURL.setParameter("tabs2", "export");
-
-							add(
-								navigationItem -> {
-									navigationItem.setActive(tabs2.equals("export"));
-									navigationItem.setHref(portletURL.toString());
-									navigationItem.setLabel(LanguageUtil.get(httpServletRequest, "export"));
-								});
-
-							portletURL.setParameter("tabs2", "import");
-
-							add(
-								navigationItem -> {
-									navigationItem.setActive(tabs2.equals("import"));
-									navigationItem.setHref(portletURL.toString());
-									navigationItem.setLabel(LanguageUtil.get(httpServletRequest, "import[noun]"));
-								});
-						}
-					}
-				%>'
-			/>
-		</c:if>
 
 		<%
 		Group group = themeDisplay.getScopeGroup();

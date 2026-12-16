@@ -12,11 +12,9 @@ import com.liferay.exportimport.kernel.lar.MissingReference;
 import com.liferay.exportimport.kernel.lar.MissingReferences;
 import com.liferay.exportimport.kernel.model.ExportImportConfiguration;
 import com.liferay.exportimport.kernel.staging.StagingUtil;
-import com.liferay.exportimport.report.constants.ExportImportReportEntryConstants;
 import com.liferay.exportimport.report.model.ExportImportReportEntryTable;
 import com.liferay.exportimport.report.service.ExportImportReportEntryLocalServiceUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
-import com.liferay.petra.sql.dsl.expression.Predicate;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTask;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManagerUtil;
@@ -25,7 +23,6 @@ import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatus;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskStatusRegistryUtil;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -209,31 +206,20 @@ public abstract class BaseStagingBackgroundTaskExecutor
 			return BackgroundTaskConstants.STATUS_SUCCESSFUL;
 		}
 
-		Predicate predicate =
-			ExportImportReportEntryTable.INSTANCE.companyId.eq(
-				exportImportConfiguration.getCompanyId()
-			).and(
-				ExportImportReportEntryTable.INSTANCE.
-					exportImportConfigurationId.eq(
-						exportImportConfiguration.
-							getExportImportConfigurationId())
-			);
-
-		if (!FeatureFlagManagerUtil.isEnabled(
-				exportImportConfiguration.getCompanyId(), "LPD-96689")) {
-
-			predicate = predicate.and(
-				ExportImportReportEntryTable.INSTANCE.type.eq(
-					ExportImportReportEntryConstants.TYPE_ERROR));
-		}
-
 		int exportImportReportEntriesCount =
 			ExportImportReportEntryLocalServiceUtil.dslQueryCount(
 				DSLQueryFactoryUtil.count(
 				).from(
 					ExportImportReportEntryTable.INSTANCE
 				).where(
-					predicate
+					ExportImportReportEntryTable.INSTANCE.companyId.eq(
+						exportImportConfiguration.getCompanyId()
+					).and(
+						ExportImportReportEntryTable.INSTANCE.
+							exportImportConfigurationId.eq(
+								exportImportConfiguration.
+									getExportImportConfigurationId())
+					)
 				));
 
 		if (exportImportReportEntriesCount > 0) {

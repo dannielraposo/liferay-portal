@@ -35,62 +35,13 @@
 	<c:otherwise>
 
 		<%
-		ExportImportServiceConfiguration exportImportServiceConfiguration = ConfigurationProviderUtil.getCompanyConfiguration(ExportImportServiceConfiguration.class, CompanyThreadLocal.getCompanyId());
 		Group groupType = layout.getGroup();
 		%>
 
 		<c:if test="<%= (liveGroup != null) && GroupPermissionUtil.contains(permissionChecker, liveGroup, ActionKeys.PUBLISH_STAGING) %>">
-			<liferay-portlet:renderURL portletName="<%= PortletKeys.EXPORT_IMPORT %>" var="publishRedirectURL" windowState="<%= LiferayWindowState.POP_UP.toString() %>">
-				<portlet:param name="mvcRenderCommandName" value="/export_import/publish_layouts" />
-				<portlet:param name="<%= Constants.CMD %>" value="<%= localPublishing ? Constants.PUBLISH_TO_LIVE : Constants.PUBLISH_TO_REMOTE %>" />
-				<portlet:param name="tabs2" value="current-and-previous" />
-				<portlet:param name="groupId" value="<%= String.valueOf(groupId) %>" />
-				<portlet:param name="privateLayout" value="<%= String.valueOf(privateLayout) %>" />
-				<portlet:param name="quickPublish" value="<%= Boolean.TRUE.toString() %>" />
-			</liferay-portlet:renderURL>
-
-			<%
-			UnicodeProperties liveGroupTypeSettingsUnicodeProperties = liveGroup.getTypeSettingsProperties();
-			%>
-
-			<liferay-portlet:renderURL portletName="<%= PortletKeys.EXPORT_IMPORT %>" varImpl="simplePublishLayoutsURL" windowState="<%= LiferayWindowState.POP_UP.toString() %>">
-				<portlet:param name="mvcRenderCommandName" value="/export_import/publish_layouts_simple" />
-				<portlet:param name="<%= Constants.CMD %>" value="<%= localPublishing ? Constants.PUBLISH_TO_LIVE : Constants.PUBLISH_TO_REMOTE %>" />
-				<portlet:param name="redirect" value="<%= publishRedirectURL %>" />
-				<portlet:param name="backURL" value="<%= currentURL %>" />
-				<portlet:param name="lastImportUserName" value="<%= user.getFullName() %>" />
-				<portlet:param name="lastImportUserUuid" value="<%= String.valueOf(user.getUserUuid()) %>" />
-				<portlet:param name="localPublishing" value="<%= String.valueOf(localPublishing) %>" />
-				<portlet:param name="privateLayout" value="<%= String.valueOf(privateLayout) %>" />
-				<portlet:param name="quickPublish" value="<%= Boolean.TRUE.toString() %>" />
-				<portlet:param name="remotePathContext" value='<%= liveGroupTypeSettingsUnicodeProperties.getProperty("remotePathContext") %>' />
-				<portlet:param name="remoteGroupId" value='<%= liveGroupTypeSettingsUnicodeProperties.getProperty("remoteGroupId") %>' />
-				<portlet:param name="secureConnection" value='<%= liveGroupTypeSettingsUnicodeProperties.getProperty("secureConnection") %>' />
-				<portlet:param name="sourceGroupId" value="<%= String.valueOf(stagingGroupId) %>" />
-				<portlet:param name="targetGroupId" value="<%= String.valueOf(liveGroupId) %>" />
-			</liferay-portlet:renderURL>
-
-			<liferay-portlet:renderURL portletName="<%= PortletKeys.EXPORT_IMPORT %>" varImpl="advancedPublishLayoutsURL" windowState="<%= LiferayWindowState.POP_UP.toString() %>">
-				<portlet:param name="mvcRenderCommandName" value="/export_import/publish_layouts" />
-				<portlet:param name="<%= Constants.CMD %>" value="<%= localPublishing ? Constants.PUBLISH_TO_LIVE : Constants.PUBLISH_TO_REMOTE %>" />
-				<portlet:param name="redirect" value="<%= publishRedirectURL %>" />
-				<portlet:param name="backURL" value="<%= currentURL %>" />
-				<portlet:param name="lastImportUserName" value="<%= user.getFullName() %>" />
-				<portlet:param name="lastImportUserUuid" value="<%= String.valueOf(user.getUserUuid()) %>" />
-				<portlet:param name="localPublishing" value="<%= String.valueOf(localPublishing) %>" />
-				<portlet:param name="privateLayout" value="<%= String.valueOf(privateLayout) %>" />
-				<portlet:param name="quickPublish" value="<%= Boolean.TRUE.toString() %>" />
-				<portlet:param name="remotePathContext" value='<%= liveGroupTypeSettingsUnicodeProperties.getProperty("remotePathContext") %>' />
-				<portlet:param name="remoteGroupId" value='<%= liveGroupTypeSettingsUnicodeProperties.getProperty("remoteGroupId") %>' />
-				<portlet:param name="secureConnection" value='<%= liveGroupTypeSettingsUnicodeProperties.getProperty("secureConnection") %>' />
-				<portlet:param name="sourceGroupId" value="<%= String.valueOf(stagingGroupId) %>" />
-				<portlet:param name="targetGroupId" value="<%= String.valueOf(liveGroupId) %>" />
-			</liferay-portlet:renderURL>
 
 			<%
 			if (groupId == 0) {
-				simplePublishLayoutsURL.setParameter("selPlid", String.valueOf(plid));
-
 				publishRenderURL.setParameter("selPlid", String.valueOf(plid));
 			}
 			%>
@@ -100,10 +51,6 @@
 
 					<%
 					layoutSetBranch = LayoutSetBranchLocalServiceUtil.getLayoutSetBranch(layoutSetBranchId);
-
-					simplePublishLayoutsURL.setParameter("layoutSetBranchName", layoutSetBranch.getName());
-
-					simplePublishLayoutsURL.setParameter("layoutSetBranchId", String.valueOf(layoutSetBranchId));
 
 					publishRenderURL.setParameter("layoutSetBranchId", String.valueOf(layoutSetBranchId));
 					publishRenderURL.setParameter("layoutSetBranchName", layoutSetBranch.getName());
@@ -119,8 +66,6 @@
 
 						<%
 						layoutSetBranch = layoutSetBranches.get(0);
-
-						simplePublishLayoutsURL.setParameter("layoutSetBranchId", String.valueOf(layoutSetBranch.getLayoutSetBranchId()));
 
 						publishRenderURL.setParameter("layoutSetBranchId", String.valueOf(layoutSetBranch.getLayoutSetBranchId()));
 						%>
@@ -147,32 +92,23 @@
 				var="publishOnLayoutLink"
 			>
 				<div class="btn-group dropdown">
-					<c:choose>
-						<c:when test='<%= FeatureFlagManagerUtil.isEnabled(company.getCompanyId(), "LPD-96689") %>'>
-							<clay:link
-								displayType="primary"
-								href='<%=
-									PortletURLBuilder.create(
-										PortalUtil.getControlPanelPortletURL(request, stagingGroup, StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0, PortletRequest.RENDER_PHASE)
-									).setMVCRenderCommandName(
-										"/staging_processes/view_new_publish"
-									).setBackURL(
-										themeDisplay.getURLCurrent()
-									).setParameter(
-										"groupId", liveGroupId
-									).buildString()
-								%>'
-								label="publish-to-live"
-								small="<%= true %>"
-								type="button"
-							/>
-						</c:when>
-						<c:otherwise>
-							<button class="btn btn-primary btn-sm" href="<%= exportImportServiceConfiguration.showAdvancedStagingConfigurationByDefault() ? advancedPublishLayoutsURL : simplePublishLayoutsURL %>" id="<%= layoutSetBranchId %>publishToLiveLink" type="button">
-								<liferay-ui:message key="publish-to-live" />
-							</button>
-						</c:otherwise>
-					</c:choose>
+					<clay:link
+						displayType="primary"
+						href='<%=
+							PortletURLBuilder.create(
+								PortalUtil.getControlPanelPortletURL(request, stagingGroup, StagingProcessesPortletKeys.STAGING_PROCESSES, 0, 0, PortletRequest.RENDER_PHASE)
+							).setMVCRenderCommandName(
+								"/staging_processes/view_new_publish"
+							).setBackURL(
+								themeDisplay.getURLCurrent()
+							).setParameter(
+								"groupId", liveGroupId
+							).buildString()
+						%>'
+						label="publish-to-live"
+						small="<%= true %>"
+						type="button"
+					/>
 
 					<c:if test="<%= branchingEnabled %>">
 						<clay:button
@@ -249,26 +185,6 @@
 							iframeBodyCssClass: '',
 							title: '<%= UnicodeFormatter.toString(publishMessage) %>',
 							url: publishLink.getAttribute('href'),
-						});
-					});
-				}
-
-				var publishToLiveLink = document.getElementById(
-					'<%= layoutSetBranchId + "publishToLiveLink" %>'
-				);
-
-				if (publishToLiveLink) {
-					publishToLiveLink.addEventListener('click', (event) => {
-						event.preventDefault();
-
-						Liferay.Util.openModal({
-							id: '<portlet:namespace />publishLatestChangesDialog',
-							iframeBodyCssClass: 'dialog-with-footer',
-							onClose: () => {
-								window.location.reload();
-							},
-							title: '<%= UnicodeFormatter.toString(publishMessage) %>',
-							url: publishToLiveLink.getAttribute('href'),
 						});
 					});
 				}

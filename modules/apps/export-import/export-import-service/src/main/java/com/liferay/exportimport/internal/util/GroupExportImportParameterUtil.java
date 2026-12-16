@@ -7,7 +7,6 @@ package com.liferay.exportimport.internal.util;
 
 import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerKeys;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -93,10 +92,6 @@ public class GroupExportImportParameterUtil {
 
 	public static boolean isGroupExportImportEnabled(
 		long companyId, long groupId) {
-
-		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57655")) {
-			return false;
-		}
 
 		StagingGroupHelper stagingGroupHelper =
 			StagingGroupHelperUtil.getStagingGroupHelper();

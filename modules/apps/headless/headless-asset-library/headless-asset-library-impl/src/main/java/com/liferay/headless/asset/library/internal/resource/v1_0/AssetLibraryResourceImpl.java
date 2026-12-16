@@ -31,7 +31,6 @@ import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.DuplicateGroupExternalReferenceCodeException;
-import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Group;
@@ -226,12 +225,6 @@ public class AssetLibraryResourceImpl
 
 			@Override
 			public boolean isActive(PortletDataContext portletDataContext) {
-				if (!FeatureFlagManagerUtil.isEnabled(
-						portletDataContext.getCompanyId(), "LPD-57655")) {
-
-					return false;
-				}
-
 				return ArrayUtil.isNotEmpty(
 					_getGroupExternalReferenceCodes(portletDataContext));
 			}
