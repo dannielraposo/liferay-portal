@@ -398,9 +398,10 @@ test(
 
 		await clickAndExpectToBeVisible({
 			autoClick: true,
-			target: page
-				.locator('.dropdown-menu')
-				.getByRole('menuitem', {exact: true, name: 'Import'}),
+			target: page.locator('.dropdown-menu').getByRole('menuitem', {
+				exact: true,
+				name: 'Import Page Templates',
+			}),
 			trigger: page
 				.locator('.control-menu-nav-item')
 				.getByLabel('Options', {exact: true}),
@@ -483,9 +484,10 @@ test(
 
 		await clickAndExpectToBeVisible({
 			autoClick: true,
-			target: page
-				.locator('.dropdown-menu')
-				.getByRole('menuitem', {exact: true, name: 'Import'}),
+			target: page.locator('.dropdown-menu').getByRole('menuitem', {
+				exact: true,
+				name: 'Import Page Templates',
+			}),
 			trigger: page
 				.locator('.control-menu-nav-item')
 				.getByLabel('Options', {exact: true}),
@@ -543,9 +545,10 @@ test(
 
 		await clickAndExpectToBeVisible({
 			autoClick: true,
-			target: page
-				.locator('.dropdown-menu')
-				.getByRole('menuitem', {exact: true, name: 'Import'}),
+			target: page.locator('.dropdown-menu').getByRole('menuitem', {
+				exact: true,
+				name: 'Import Page Templates',
+			}),
 			trigger: page
 				.locator('.control-menu-nav-item')
 				.getByLabel('Options', {exact: true}),

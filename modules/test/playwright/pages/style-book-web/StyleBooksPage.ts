@@ -114,7 +114,7 @@ export class StyleBooksPage {
 			autoClick: true,
 			target: this.page.getByRole('menuitem', {
 				exact: true,
-				name: 'Import',
+				name: 'Import Style Books',
 			}),
 			trigger: this.page.getByRole('button', {name: 'Options'}),
 		});
