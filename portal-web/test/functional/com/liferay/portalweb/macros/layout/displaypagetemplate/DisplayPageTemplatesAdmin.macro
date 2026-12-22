@@ -101,7 +101,7 @@ definition {
 	macro importDisplayPageTemplateFromTempFolder(importOption = null) {
 		Click.waitForMenuToggleJSClick(locator1 = "Icon#HEADER_VERTICAL_ELLIPSIS");
 
-		MenuItem.click(menuItem = "Import");
+		MenuItem.click(menuItem = "Import Page Templates");
 
 		WaitForPageLoad();
 

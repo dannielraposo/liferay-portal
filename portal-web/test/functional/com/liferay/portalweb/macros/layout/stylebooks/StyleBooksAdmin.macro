@@ -48,7 +48,7 @@ definition {
 	macro importStyleBookFromTempFolder() {
 		Click.waitForMenuToggleJSClick(locator1 = "Icon#HEADER_VERTICAL_ELLIPSIS");
 
-		MenuItem.click(menuItem = "Import");
+		MenuItem.click(menuItem = "Import Style Books");
 
 		SelectFrame(locator1 = "IFrame#MODAL_BODY");
 
