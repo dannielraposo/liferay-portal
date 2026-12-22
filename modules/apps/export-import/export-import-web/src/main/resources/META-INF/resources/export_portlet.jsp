@@ -505,32 +505,13 @@ PortletURL portletURL = PortletURLBuilder.createRenderURL(
 							</c:if>
 						</div>
 					</div>
-
-					<c:choose>
-						<c:when test='<%= FeatureFlagManagerUtil.isEnabled(company.getCompanyId(), "LPD-57655") %>'>
-							<aui:button-row cssClass="sheet-footer">
-								<aui:button type="submit" value="export" />
-
-								<clay:link
-									cssClass="btn btn-secondary"
-									href="<%= GetterUtil.getString(PortalUtil.escapeRedirect(redirect), themeDisplay.getURLCurrent()) %>"
-									label='<%= LanguageUtil.get(request, "cancel") %>'
-									role="button"
-								/>
-							</aui:button-row>
-						</c:when>
-					</c:choose>
 				</clay:container-fluid>
 			</div>
 
-			<c:choose>
-				<c:when test='<%= !FeatureFlagManagerUtil.isEnabled(company.getCompanyId(), "LPD-57655") %>'>
-					<aui:button-row>
-						<aui:button type="submit" value="export" />
-						<aui:button type="cancel" />
-					</aui:button-row>
-				</c:when>
-			</c:choose>
+			<aui:button-row>
+				<aui:button type="submit" value="export" />
+				<aui:button type="cancel" />
+			</aui:button-row>
 		</aui:form>
 
 		<aui:script use="aui-base">
