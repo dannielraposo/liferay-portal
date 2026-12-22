@@ -10,9 +10,12 @@ import {documentLibraryPagesTest} from '../../../fixtures/documentLibraryPages.f
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
+import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {pageViewModePagesTest} from '../../../fixtures/pageViewModePagesTest';
 import {productMenuPageTest} from '../../../fixtures/productMenuPageTest';
 import getRandomString from '../../../utils/getRandomString';
+import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
+import getWidgetDefinition from '../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
 import {stagingPageTest} from '../main/fixtures/stagingPageTest';
 import {exportImportPagesTest} from './fixtures/exportImportPagesTest';
 
@@ -32,9 +35,11 @@ const portletTest = mergeTests(
 	exportImportPagesTest,
 	featureFlagsTest({
 		'LPD-57655': {enabled: true},
+		'LPS-178052': {enabled: true},
 	}),
 	isolatedSiteTest,
 	loginTest(),
+	pageEditorPagesTest,
 	pageViewModePagesTest
 );
 
@@ -94,8 +99,41 @@ portletTest(
 	}
 );
 
+portletTest(
+	'Can cancel a portlet export from its content page editor menu',
+	{tag: '@LPD-123374'},
+	async ({apiHelpers, page, pageEditorPage, site}) => {
+		const widgetId = getRandomString();
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				getWidgetDefinition({
+					id: widgetId,
+					widgetName:
+						'com_liferay_document_library_web_portlet_DLPortlet',
+				}),
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		await pageEditorPage.goto(layout, site.friendlyUrlPath);
+
+		await pageEditorPage.clickFragmentOption(widgetId, 'Export / Import');
+
+		await page
+			.frameLocator('iframe[title="Export / Import"]')
+			.getByRole('button', {name: 'Cancel'})
+			.click();
+
+		await expect(
+			page.locator('iframe[title="Export / Import"]')
+		).toBeHidden();
+	}
+);
+
 test(
-	'sanitizes a javascript: redirect parameter on the portlet export Cancel link',
+	'does not use a javascript: redirect parameter on the portlet export Cancel button',
 	{tag: '@LPD-92456'},
 	async ({page}) => {
 		const NAMESPACE =
@@ -117,13 +155,13 @@ test(
 			`/group/guest/~/control_panel/manage?${searchParams.toString()}`
 		);
 
-		const cancelLink = page.getByRole('button', {name: 'Cancel'});
+		const cancelButton = page.getByRole('button', {name: 'Cancel'});
 
-		await expect(cancelLink).toBeVisible();
+		await expect(cancelButton).toBeVisible();
 
-		await expect(cancelLink).toHaveAttribute(
+		await expect(cancelButton).not.toHaveAttribute(
 			'href',
-			/^(?!\s*javascript:)/i
+			/^\s*javascript:/i
 		);
 	}
 );

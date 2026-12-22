@@ -5,17 +5,22 @@
 
 import {test} from '@playwright/test';
 
+import {ExportImportFramePage} from '../../main/pages/ExportImportFramePage';
 import {UploadServletRequestSystemSettingsPage} from '../../main/pages/UploadServletRequestSystemSettingsPage';
 import {ExportImportDataSelectionPage} from '../pages/ExportImportDataSelectionPage';
 import {ExportImportPage} from '../pages/ExportImportPage';
 
 const exportImportPagesTest = test.extend<{
 	exportImportDataSelectionPage: ExportImportDataSelectionPage;
+	exportImportFramePage: ExportImportFramePage;
 	exportImportPage: ExportImportPage;
 	uploadServletRequestSystemSettingsPage: UploadServletRequestSystemSettingsPage;
 }>({
 	exportImportDataSelectionPage: async ({page}, use) => {
 		await use(new ExportImportDataSelectionPage(page));
+	},
+	exportImportFramePage: async ({page}, use) => {
+		await use(new ExportImportFramePage(page));
 	},
 	exportImportPage: async ({page}, use) => {
 		await use(new ExportImportPage(page));

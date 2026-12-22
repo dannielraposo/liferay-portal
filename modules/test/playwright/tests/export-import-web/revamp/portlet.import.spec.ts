@@ -11,9 +11,12 @@ import {documentLibraryPagesTest} from '../../../fixtures/documentLibraryPages.f
 import {featureFlagsTest} from '../../../fixtures/featureFlagsTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
+import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {pageViewModePagesTest} from '../../../fixtures/pageViewModePagesTest';
 import {productMenuPageTest} from '../../../fixtures/productMenuPageTest';
 import getRandomString from '../../../utils/getRandomString';
+import getPageDefinition from '../../layout-content-page-editor-web/main/utils/getPageDefinition';
+import getWidgetDefinition from '../../layout-content-page-editor-web/main/utils/getWidgetDefinition';
 import {stagingPageTest} from '../main/fixtures/stagingPageTest';
 import {exportImportPagesTest} from './fixtures/exportImportPagesTest';
 
@@ -33,9 +36,11 @@ const portletTest = mergeTests(
 	exportImportPagesTest,
 	featureFlagsTest({
 		'LPD-57655': {enabled: true},
+		'LPS-178052': {enabled: true},
 	}),
 	isolatedSiteTest,
 	loginTest(),
+	pageEditorPagesTest,
 	pageViewModePagesTest
 );
 
@@ -95,6 +100,40 @@ portletTest(
 		});
 
 		await page.goto('/web' + site.friendlyUrlPath + layout.friendlyURL);
+
+		await expect(
+			page.getByRole('link', {name: 'LPD-104237'})
+		).toBeVisible();
+	}
+);
+
+portletTest(
+	'Can import a portlet from its content page editor menu',
+	{tag: '@LPD-123374'},
+	async ({apiHelpers, exportImportFramePage, page, pageEditorPage, site}) => {
+		const widgetId = getRandomString();
+
+		const layout = await apiHelpers.headlessDelivery.createSitePage({
+			pageDefinition: getPageDefinition([
+				getWidgetDefinition({
+					id: widgetId,
+					widgetName:
+						'com_liferay_document_library_web_portlet_DLPortlet',
+				}),
+			]),
+			siteId: site.id,
+			title: getRandomString(),
+		});
+
+		await pageEditorPage.goto(layout, site.friendlyUrlPath);
+
+		await pageEditorPage.clickFragmentOption(widgetId, 'Export / Import');
+
+		await exportImportFramePage.importLARFile(
+			path.join(__dirname, 'dependencies', 'documents.portlet.lar')
+		);
+
+		await page.goto(`/web${site.friendlyUrlPath}${layout.friendlyUrlPath}`);
 
 		await expect(
 			page.getByRole('link', {name: 'LPD-104237'})
