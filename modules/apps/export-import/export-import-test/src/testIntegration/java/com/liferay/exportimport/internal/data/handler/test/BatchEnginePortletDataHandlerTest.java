@@ -1350,115 +1350,34 @@ public class BatchEnginePortletDataHandlerTest {
 
 	@Test
 	@TestInfo("LPD-123373")
-	public void testExportImportDLFolderDeletionsWithApplicableModelFunction()
+	public void testExportImportDeletionsWithApplicableModelFunction()
 		throws Exception {
 
-		String name = RandomTestUtil.randomString();
+		String name1 = RandomTestUtil.randomString();
 		String portletId = RandomTestUtil.randomString();
 
-		try (SafeCloseable safeCloseable = _register(
-				new TestExportImportVulcanBatchEngineTaskItemDelegateBuilder(
-				).withApplicableModelFunction(
-					baseModel -> {
-						DLFolder dlFolder = (DLFolder)baseModel;
+		try (SafeCloseable safeCloseable1 = _register(
+				_getTestExportImportVulcanBatchEngineTaskItemDelegate(
+					name1, portletId))) {
 
-						return name.equals(dlFolder.getName());
-					}
-				).withFunction(
-					filter -> Page.of(Collections.emptyList())
-				).withModelClassName(
-					DLFolder.class.getName()
-				).withPortletId(
-					portletId
-				).withScope(
-					ExportImportVulcanBatchEngineTaskItemDelegate.Scope.SITE
-				).build())) {
+			_testExportImportDeletionsWithApplicableModelFunctionWithStagedModelDataHandler(
+				portletId, name1);
 
-			Group group1 = GroupTestUtil.addGroup();
+			String name2 = RandomTestUtil.randomString();
 
-			Folder folder1 = _addFolder(group1.getGroupId(), name, null);
-			Folder folder2 = _addFolder(
-				group1.getGroupId(), RandomTestUtil.randomString(), null);
+			try (SafeCloseable safeCloseable2 = _register(
+					_getTestExportImportVulcanBatchEngineTaskItemDelegate(
+						name2, portletId))) {
 
-			Group group2 = GroupTestUtil.addGroup();
-
-			_addFolder(
-				group2.getGroupId(), folder1.getName(), folder1.getUuid());
-			_addFolder(
-				group2.getGroupId(), folder2.getName(), folder2.getUuid());
-
-			PortletDataHandler portletDataHandler =
-				_portletDataHandlerProvider.provide(
-					group1.getCompanyId(), portletId);
-
-			long deletionSystemEventsCount1 = _getDeletionSystemEventsCount(
-				group1, portletDataHandler);
-
-			long deletionSystemEventsCount2 = _getDeletionSystemEventsCount(
-				group1, _dlPortletDataHandler);
-
-			_dlAppLocalService.deleteFolder(folder1.getFolderId());
-			_dlAppLocalService.deleteFolder(folder2.getFolderId());
-
-			_assertDeletionCounts(
-				deletionSystemEventsCount1 + 1, group1, portletDataHandler);
-			_assertDeletionCounts(
-				deletionSystemEventsCount2 + 1, group1, _dlPortletDataHandler);
-
-			File larFile = new ExportImportExecutor(
-			).withDeletions(
-			).withGroupId(
-				group1.getGroupId()
-			).withPortletId(
-				portletId
-			).executeExport();
-
-			new ExportImportExecutor(
-			).withDeletions(
-			).withGroupId(
-				group2.getGroupId()
-			).withLARFile(
-				larFile
-			).withPortletId(
-				portletId
-			).executeImport();
-
-			Assert.assertNotNull(
-				_dlFolderLocalService.fetchDLFolderByUuidAndGroupId(
-					folder2.getUuid(), group2.getGroupId()));
-
-			larFile = new ExportImportExecutor(
-			).withDeletions(
-			).withGroupId(
-				group1.getGroupId()
-			).withIncludeDocumentLibrary(
-				true
-			).withPortletId(
-				portletId
-			).executeExport();
-
-			new ExportImportExecutor(
-			).withDeletions(
-			).withGroupId(
-				group2.getGroupId()
-			).withIncludeDocumentLibrary(
-				true
-			).withLARFile(
-				larFile
-			).withPortletId(
-				portletId
-			).executeImport();
-
-			Assert.assertNotNull(
-				_dlFolderLocalService.fetchDLFolderByUuidAndGroupId(
-					folder1.getUuid(), group2.getGroupId()));
-			Assert.assertNull(
-				_dlFolderLocalService.fetchDLFolderByUuidAndGroupId(
-					folder2.getUuid(), group2.getGroupId()));
+				_testExportImportDeletionsWithApplicableModelFunctionWithStagedModelDataHandler(
+					portletId, name1, name2);
+			}
 		}
 		finally {
 			_restoreFragmentClassNames();
 		}
+
+		_testExportImportDeletionsWithApplicableModelFunctionWithoutStagedModelDataHandler();
 	}
 
 	@Test
@@ -6594,7 +6513,7 @@ public class BatchEnginePortletDataHandlerTest {
 
 	private void _assertDeletionCounts(
 			long deletionSystemEventsCount, Group group,
-			PortletDataHandler portletDataHandler)
+			long modelDeletionsCount, PortletDataHandler portletDataHandler)
 		throws Exception {
 
 		Assert.assertEquals(
@@ -6608,7 +6527,7 @@ public class BatchEnginePortletDataHandlerTest {
 			portletDataHandler);
 
 		Assert.assertEquals(
-			1,
+			modelDeletionsCount,
 			manifestSummary.getModelDeletionCount(
 				portletDataHandler.getDeletionSystemEventStagedModelTypes()));
 	}
@@ -7450,6 +7369,28 @@ public class BatchEnginePortletDataHandlerTest {
 		return role.getRoleId();
 	}
 
+	private TestExportImportVulcanBatchEngineTaskItemDelegate
+		_getTestExportImportVulcanBatchEngineTaskItemDelegate(
+			String name, String portletId) {
+
+		return new TestExportImportVulcanBatchEngineTaskItemDelegateBuilder(
+		).withApplicableModelFunction(
+			baseModel -> {
+				DLFolder dlFolder = (DLFolder)baseModel;
+
+				return name.equals(dlFolder.getName());
+			}
+		).withFunction(
+			filter -> Page.of(Collections.emptyList())
+		).withModelClassName(
+			DLFolder.class.getName()
+		).withPortletId(
+			portletId
+		).withScope(
+			ExportImportVulcanBatchEngineTaskItemDelegate.Scope.SITE
+		).build();
+	}
+
 	private byte[] _getWorkflowDefinitionBytes(String description, String name)
 		throws Exception {
 
@@ -7606,6 +7547,171 @@ public class BatchEnginePortletDataHandlerTest {
 			expectedReportEntryGroupIdExternalReferenceCodeBiFunction,
 			expectedRecalculateURL, exportFileEntries, fileEntry,
 			importFileEntries, objectDefinition, sourceGroup, sourceGroup);
+	}
+
+	private void
+			_testExportImportDeletionsWithApplicableModelFunctionWithStagedModelDataHandler(
+				String portletId, String... names)
+		throws Exception {
+
+		Group group1 = GroupTestUtil.addGroup();
+		Group group2 = GroupTestUtil.addGroup();
+
+		List<Folder> applicableFolders = TransformUtil.transformToList(
+			names,
+			name -> {
+				Folder applicableFolder = _addFolder(
+					group1.getGroupId(), name, null);
+
+				_addFolder(
+					group2.getGroupId(), name, applicableFolder.getUuid());
+
+				return applicableFolder;
+			});
+
+		Folder folder = _addFolder(
+			group1.getGroupId(), RandomTestUtil.randomString(), null);
+
+		_addFolder(group2.getGroupId(), folder.getName(), folder.getUuid());
+
+		PortletDataHandler portletDataHandler =
+			_portletDataHandlerProvider.provide(
+				group1.getCompanyId(), portletId);
+
+		long deletionSystemEventsCount1 = _getDeletionSystemEventsCount(
+			group1, portletDataHandler);
+
+		long deletionSystemEventsCount2 = _getDeletionSystemEventsCount(
+			group1, _dlPortletDataHandler);
+
+		for (Folder applicableFolder : applicableFolders) {
+			_dlAppLocalService.deleteFolder(applicableFolder.getFolderId());
+		}
+
+		_dlAppLocalService.deleteFolder(folder.getFolderId());
+
+		_assertDeletionCounts(
+			deletionSystemEventsCount1 + names.length, group1, names.length,
+			portletDataHandler);
+		_assertDeletionCounts(
+			deletionSystemEventsCount2 + 1, group1, 1, _dlPortletDataHandler);
+
+		File larFile = new ExportImportExecutor(
+		).withDeletions(
+		).withGroupId(
+			group1.getGroupId()
+		).withPortletId(
+			portletId
+		).executeExport();
+
+		new ExportImportExecutor(
+		).withDeletions(
+		).withGroupId(
+			group2.getGroupId()
+		).withLARFile(
+			larFile
+		).withPortletId(
+			portletId
+		).executeImport();
+
+		Assert.assertNotNull(
+			_dlFolderLocalService.fetchDLFolderByUuidAndGroupId(
+				folder.getUuid(), group2.getGroupId()));
+
+		larFile = new ExportImportExecutor(
+		).withDeletions(
+		).withGroupId(
+			group1.getGroupId()
+		).withIncludeDocumentLibrary(
+			true
+		).withPortletId(
+			portletId
+		).executeExport();
+
+		new ExportImportExecutor(
+		).withDeletions(
+		).withGroupId(
+			group2.getGroupId()
+		).withIncludeDocumentLibrary(
+			true
+		).withLARFile(
+			larFile
+		).withPortletId(
+			portletId
+		).executeImport();
+
+		for (Folder applicableFolder : applicableFolders) {
+			Assert.assertNotNull(
+				_dlFolderLocalService.fetchDLFolderByUuidAndGroupId(
+					applicableFolder.getUuid(), group2.getGroupId()));
+		}
+
+		Assert.assertNull(
+			_dlFolderLocalService.fetchDLFolderByUuidAndGroupId(
+				folder.getUuid(), group2.getGroupId()));
+	}
+
+	private void _testExportImportDeletionsWithApplicableModelFunctionWithoutStagedModelDataHandler()
+		throws Exception {
+
+		String modelClassName = RandomTestUtil.randomString();
+		String portletId = RandomTestUtil.randomString();
+
+		TestExportImportVulcanBatchEngineTaskItemDelegate
+			testExportImportVulcanBatchEngineTaskItemDelegate =
+				new TestExportImportVulcanBatchEngineTaskItemDelegateBuilder(
+				).withApplicableModelFunction(
+					baseModel -> false
+				).withFunction(
+					filter -> Page.of(Collections.emptyList())
+				).withModelClassName(
+					modelClassName
+				).withPortletId(
+					portletId
+				).withScope(
+					ExportImportVulcanBatchEngineTaskItemDelegate.Scope.SITE
+				).build();
+
+		try (SafeCloseable safeCloseable = _register(
+				testExportImportVulcanBatchEngineTaskItemDelegate)) {
+
+			Group group = GroupTestUtil.addGroup();
+
+			PortletDataHandler portletDataHandler =
+				_portletDataHandlerProvider.provide(
+					group.getCompanyId(), portletId);
+
+			long deletionSystemEventsCount = _getDeletionSystemEventsCount(
+				group, portletDataHandler);
+
+			String externalReferenceCode = RandomTestUtil.randomString();
+
+			_systemEventLocalService.addSystemEvent(
+				0, group.getGroupId(), externalReferenceCode, modelClassName,
+				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
+				null, SystemEventConstants.TYPE_DELETE, StringPool.BLANK);
+
+			_assertDeletionCounts(
+				deletionSystemEventsCount + 1, group, 1, portletDataHandler);
+
+			JSONAssert.assertEquals(
+				JSONUtil.putAll(
+					externalReferenceCode
+				).toString(),
+				String.valueOf(
+					_getExternalReferenceCodesJSONArray(
+						testExportImportVulcanBatchEngineTaskItemDelegate.
+							_resourceClassName + _FILE_NAME_SUFFIX_DELETIONS,
+						new ExportImportExecutor(
+						).withDeletions(
+						).withGroupId(
+							group.getGroupId()
+						).withPortletId(
+							portletId
+						).executeExport(),
+						group.getGroupId())),
+				JSONCompareMode.STRICT);
+		}
 	}
 
 	private void _testExportImportDepotObjectEntriesWithRichTextAndURLs(
