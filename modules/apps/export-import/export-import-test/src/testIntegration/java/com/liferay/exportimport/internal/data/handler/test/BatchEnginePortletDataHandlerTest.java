@@ -5801,18 +5801,30 @@ public class BatchEnginePortletDataHandlerTest {
 
 	public static class TestItem implements Serializable {
 
+		public TestItem() {
+		}
+
 		public TestItem(long id) {
 			this.id = id;
+		}
+
+		public String getExternalReferenceCode() {
+			return externalReferenceCode;
 		}
 
 		public long getId() {
 			return id;
 		}
 
+		public void setExternalReferenceCode(String externalReferenceCode) {
+			this.externalReferenceCode = externalReferenceCode;
+		}
+
 		public void setId(long id) {
 			this.id = id;
 		}
 
+		protected String externalReferenceCode;
 		protected long id;
 
 	}
