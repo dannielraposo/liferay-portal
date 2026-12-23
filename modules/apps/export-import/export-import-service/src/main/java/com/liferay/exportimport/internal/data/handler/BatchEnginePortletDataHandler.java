@@ -31,6 +31,8 @@ import com.liferay.exportimport.kernel.lar.PortletDataContext;
 import com.liferay.exportimport.kernel.lar.PortletDataException;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerBoolean;
 import com.liferay.exportimport.kernel.lar.PortletDataHandlerControl;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandler;
+import com.liferay.exportimport.kernel.lar.StagedModelDataHandlerRegistryUtil;
 import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.exportimport.vulcan.batch.engine.ExportImportVulcanBatchEngineTaskItemDelegate;
 import com.liferay.petra.function.transform.TransformUtil;
@@ -230,27 +232,38 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			className, exportedExternalReferenceCodes.size());
 	}
 
-	public String getApplicableExportImportDescriptorKey(String className) {
-		Set<String> sharedClassNames = _getSharedClassNames();
+	public List<String> getApplicableExportImportDescriptorKeys(
+		String className) {
 
-		if (sharedClassNames.contains(className)) {
-			return null;
+		StagedModelDataHandler<?> stagedModelDataHandler =
+			StagedModelDataHandlerRegistryUtil.getStagedModelDataHandler(
+				className);
+
+		if (stagedModelDataHandler == null) {
+			return Collections.emptyList();
 		}
+
+		List<String> keys = new ArrayList<>();
 
 		for (Registration registration : _registrations) {
 			ExportImportVulcanBatchEngineTaskItemDelegate.ExportImportDescriptor
 				exportImportDescriptor =
 					registration.getExportImportDescriptor();
 
-			if ((exportImportDescriptor.getApplicableModelFunction() != null) &&
-				StringUtil.equals(
+			if (!StringUtil.equals(
 					className, exportImportDescriptor.getModelClassName())) {
 
-				return exportImportDescriptor.getKey();
+				continue;
 			}
+
+			if (exportImportDescriptor.getApplicableModelFunction() == null) {
+				return Collections.emptyList();
+			}
+
+			keys.add(exportImportDescriptor.getKey());
 		}
 
-		return null;
+		return keys;
 	}
 
 	@Override
@@ -353,17 +366,17 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 	public boolean isApplicableDeletionSystemEvent(SystemEvent systemEvent)
 		throws PortalException {
 
-		String key = getApplicableExportImportDescriptorKey(
+		List<String> keys = getApplicableExportImportDescriptorKeys(
 			systemEvent.getClassName());
 
-		if (key == null) {
+		if (keys.isEmpty()) {
 			return true;
 		}
 
 		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
 			systemEvent.getExtraData());
 
-		return key.equals(jsonObject.getString("type"));
+		return keys.contains(jsonObject.getString("type"));
 	}
 
 	@Override
